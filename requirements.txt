@@ -1,0 +1,5 @@
+kafka-python==2.0.2
+pymysql==1.1.0
+cryptography==42.0.0
+pandas==2.2.0
+python-dotenv==1.0.0

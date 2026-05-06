@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  # ──────────────────────────────────────────
+  # ZOOKEEPER: Coordinador de Kafka
+  # ──────────────────────────────────────────
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  # ──────────────────────────────────────────
+  # KAFKA: Broker de mensajeria
+  # ──────────────────────────────────────────
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  # ──────────────────────────────────────────
+  # MYSQL: Base de datos
+  # ──────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: buses
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ──────────────────────────────────────────
+  # PRODUCER: Simulador de buses (envia a Kafka)
+  # ──────────────────────────────────────────
+  producer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - kafka
+    environment:
+      PYTHONUNBUFFERED: 1
+    command: python producer/bus_simulator.py
+    volumes:
+      - ./producer:/app/producer
+
+  # ──────────────────────────────────────────
+  # CONSUMER: Recibe de Kafka y guarda en MySQL
+  # ──────────────────────────────────────────
+  consumer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - kafka
+      - mysql
+    environment:
+      PYTHONUNBUFFERED: 1
+    command: python consumer/bus_processor.py
+    volumes:
+      - ./consumer:/app/consumer
