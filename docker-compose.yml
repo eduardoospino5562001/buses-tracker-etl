@@ -34,7 +34,8 @@ services:
     ports:
       - "3307:3306"
     volumes:
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./db/views.sql:/docker-entrypoint-initdb.d/02-views.sql
 
   # ──────────────────────────────────────────
   # PRODUCER: Simulador de buses (envia a Kafka)

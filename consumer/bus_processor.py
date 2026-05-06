@@ -51,10 +51,10 @@ def guardar_posicion(cursor, datos):
     """Inserta una posicion en la tabla MySQL."""
     cursor.execute(
         """
-        INSERT INTO posiciones_bus (bus_id, latitud, longitud, velocidad, timestamp)
-        VALUES (%s, %s, %s, %s, %s)
+        INSERT INTO posiciones_bus (bus_id, ruta, latitud, longitud, velocidad, timestamp)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """,
-        (datos["bus_id"], datos["latitud"], datos["longitud"],
+        (datos["bus_id"], datos["ruta"], datos["latitud"], datos["longitud"],
          datos["velocidad"], datos["timestamp"]),
     )
 

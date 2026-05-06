@@ -26,3 +26,21 @@ docker exec buses_etl-mysql-1 mysql -uroot -proot123 -e "SELECT * FROM buses.pos
 ```bash
 docker-compose down
 ```
+
+## Power BI
+
+1. Abre Power BI Desktop → **Obtener datos** → **MySQL database**
+2. Conecta con:
+
+| Dato | Valor |
+|---|---|
+| Servidor | `127.0.0.1:3307` |
+| Base de datos | `buses` |
+| Usuario | `root` |
+| Contraseña | `root123` |
+
+3. Usa las vistas predefinidas desde `db/views.sql`:
+   - `posiciones_bus` — datos crudos
+   - `v_ultima_posicion` — última posición de cada bus
+   - `v_resumen_ruta` — velocidad promedio por ruta
+   - `v_actividad_minuto` — mensajes por minuto
